@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>No Trumpet Woke the Sleeping Town</title>
+<meta name="description" content="An original Christmas hymn in four parts, with its words, its score and a built-in synthesiser that plays it. Listen to any verse, follow the notes as they light up on the page, and mute or bring out soprano, alto, tenor or bass to learn a part. The page is set at night: a dark sky over Judean hills, a sleeping town, one lamplit stable, and a pale sheet of music.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Goudy+Bookletter+1911&display=swap">
+<style>
+/* Layout: the sky holds title and sung verse side by side; one sheet of music lies below it; practice, words and notes follow in uneven columns; the player stays at the foot. */
+:root {
+  --night: #0c1923;      /* page ground and upper sky */
+  --hill: #172934;       /* raised surfaces, hills */
+  --mist: #9db0b8;       /* secondary text, rules */
+  --linen: #ece6d6;      /* main text */
+  --lamp: #efb964;       /* the stable light: only for what is sounding or chosen */
+  --paper: #eeebe1;      /* the sheet of music */
+
+  --display: "Goudy Bookletter 1911", "Goudy Old Style", "Sorts Mill Goudy", Georgia, serif;
+  --body: "Alegreya Sans", "Gill Sans", "Gill Sans MT", Optima, Candara, sans-serif;
+
+  --ink: #18222a;        /* notation on paper */
+  --ember: #a93f08;      /* sounding notes on paper */
+  --rule: rgba(157, 176, 184, 0.28);
+  --gutter: clamp(16px, 5vw, 72px);
+  --player-height: 76px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  background: var(--night);
+  scroll-padding-bottom: calc(var(--player-height) + 24px);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  padding-bottom: calc(var(--player-height) + env(safe-area-inset-bottom));
+  background: var(--night);
+  color: var(--linen);
+  font-family: var(--body);
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+
+h1, h2, h3 { font-family: var(--display); font-weight: 400; text-wrap: balance; margin: 0; }
+h2 { font-size: clamp(1.75rem, 3vw, 2.25rem); line-height: 1.15; }
+p { margin: 0; max-width: 65ch; }
+
+:focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; }
+
+.wrap { width: min(1140px, 100% - 2 * var(--gutter)); margin-inline: auto; }
+
+/* ---------- The sky ---------- */
+.sky { position: relative; overflow: hidden; background: var(--night); }
+.sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sky-content {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  column-gap: clamp(48px, 9vw, 140px);
+  align-items: start;
+  padding-top: clamp(40px, 5vw, 72px);
+  padding-bottom: 270px;
+}
+.sky h1 { font-size: clamp(2.7rem, 5.3vw, 4.5rem); line-height: 1.04; letter-spacing: -0.01em; }
+.byline { margin-top: 20px; color: var(--mist); }
+
+.sung { padding-top: 0.5rem; }
+.sung-label { color: var(--mist); font-size: 1rem; }
+.sung-text {
+  margin-top: 6px;
+  max-width: none;
+  font-family: var(--display);
+  font-size: clamp(1.45rem, 2.35vw, 2rem);
+  line-height: 1.42;
+}
+.sung-text .line { display: block; }
+.syllable { transition: color 120ms linear; }
+.syllable.now { color: var(--lamp); text-shadow: 0 0 18px rgba(239, 185, 100, 0.45); }
+
+/* ---------- The score ---------- */
+.score-section { padding-block: 44px 64px; }
+.score-head {
+  display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between;
+  gap: 12px 32px; margin-bottom: 18px;
+}
+.score-head p { color: var(--mist); }
+.sheet {
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 2px;
+  padding: 20px 20px 12px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+}
+#score { overflow-x: auto; overflow-y: hidden; min-height: 200px; cursor: pointer; }
+#score svg { display: block; }
+#score .sounding, #score .sounding * { fill: var(--ember); stroke: var(--ember); }
+#score .sounding text, #score .sounding text tspan { stroke: none; fill: var(--ink); }
+#score[data-line="1"] .sounding text tspan:nth-of-type(1),
+#score[data-line="2"] .sounding text tspan:nth-of-type(2),
+#score[data-line="3"] .sounding text tspan:nth-of-type(3),
+#score[data-line="4"] .sounding text tspan:nth-of-type(4) { fill: var(--ember); }
+.score-missing { padding: 24px; color: var(--ink); }
+
+/* ---------- Controls ---------- */
+button {
+  font: inherit; color: var(--linen); background: var(--hill);
+  border: 1px solid rgba(157, 176, 184, 0.5); border-radius: 4px;
+  min-height: 44px; padding: 6px 14px; cursor: pointer; touch-action: manipulation;
+}
+button:hover { border-color: var(--linen); }
+button:active { transform: translateY(1px); }
+button[aria-pressed="true"] { background: var(--lamp); border-color: var(--lamp); color: var(--night); font-weight: 700; }
+
+#follow[aria-pressed="true"] { background: transparent; border-color: var(--lamp); color: var(--lamp); }
+.parts button[data-state="normal"][aria-pressed="true"] { background: #38505d; border-color: var(--mist); color: var(--linen); }
+
+.segments { display: inline-flex; }
+.segments button { border-radius: 0; margin-left: -1px; }
+.segments button:first-child { border-radius: 4px 0 0 4px; margin-left: 0; }
+.segments button:last-child { border-radius: 0 4px 4px 0; }
+.segments button:focus-visible { position: relative; z-index: 1; }
+
+/* ---------- Learn your part ---------- */
+.practice {
+  display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 48px clamp(40px, 7vw, 104px);
+  padding-block: 56px; border-top: 1px solid var(--rule);
+}
+.practice > div > p { margin-top: 12px; color: var(--mist); }
+.parts { list-style: none; margin: 24px 0 0; padding: 0; }
+.parts li {
+  display: grid; grid-template-columns: 1fr 4.2rem auto; align-items: center; gap: 16px;
+  padding: 12px 0; border-top: 1px solid var(--rule);
+}
+.part-name { font-family: var(--display); font-size: 1.5rem; line-height: 1.2; }
+.part-note { font-size: 1.5rem; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--mist); }
+.part-note.live { color: var(--lamp); }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend, .field-label { padding: 0; font-family: var(--display); font-size: 1.5rem; line-height: 1.2; }
+.choices { margin-top: 10px; }
+.choices label { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+input[type="radio"] { width: 20px; height: 20px; margin: 0; accent-color: var(--lamp); }
+.tempo { margin-top: 32px; }
+.tempo-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.tempo output { font-variant-numeric: tabular-nums; }
+input[type="range"] { width: 100%; height: 44px; margin: 4px 0 0; accent-color: var(--lamp); cursor: pointer; }
+.range-ends { display: flex; justify-content: space-between; color: var(--mist); font-size: 1rem; }
+
+/* ---------- Words and notes ---------- */
+.words {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3.2fr);
+  gap: 32px clamp(24px, 4vw, 56px);
+  padding-block: 64px; border-top: 1px solid var(--rule);
+}
+.scripture { margin-top: 14px; color: var(--mist); }
+.poem { display: grid; grid-template-columns: repeat(2, max-content); gap: 40px clamp(32px, 5vw, 64px); }
+.stanza { position: relative; padding-left: 2rem; font-family: var(--display); font-size: 1.3rem; line-height: 1.5; }
+.stanza .number { position: absolute; left: 0; color: var(--mist); }
+.stanza .line { display: block; }
+.stanza .line:nth-of-type(odd) { padding-left: 1.25rem; }
+
+.notes {
+  display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 40px clamp(40px, 7vw, 104px);
+  padding-block: 56px 72px; border-top: 1px solid var(--rule);
+}
+.notes h2 { font-size: 1.5rem; }
+.notes p { margin-top: 10px; }
+
+/* ---------- The player ---------- */
+.player {
+  position: fixed; inset: auto 0 0 0; z-index: 5;
+  background: #101f2a; border-top: 1px solid rgba(157, 176, 184, 0.4);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.player-row { display: flex; align-items: center; gap: 12px; min-height: var(--player-height); }
+#play { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: 116px; background: var(--linen); border-color: var(--linen); color: var(--night); font-weight: 700; }
+#play:hover { background: #fff; }
+#stop { display: inline-flex; align-items: center; gap: 10px; }
+#play svg, #stop svg { width: 16px; height: 16px; fill: currentColor; flex: none; }
+.player-verses { display: flex; align-items: center; gap: 12px; margin-left: 20px; }
+.player-verses .segments button { min-width: 46px; }
+#status { margin-left: auto; color: var(--mist); font-size: 1rem; line-height: 1.3; text-align: right; }
+#status.problem { color: var(--linen); }
+.progress { position: absolute; top: -2px; left: 0; height: 3px; width: 100%; transform: scaleX(0); transform-origin: left; background: var(--lamp); }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 1140px) {
+  .words { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .practice, .notes { grid-template-columns: minmax(0, 1fr); }
+  #status { display: none; }
+  #status.problem { display: block; position: absolute; right: 0; left: 0; bottom: 100%; padding: 10px var(--gutter); background: var(--hill); text-align: left; }
+}
+@media (max-width: 860px) {
+  .poem { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+}
+@media (max-width: 760px) {
+  .sky-content { grid-template-columns: minmax(0, 1fr); row-gap: 32px; padding-top: 76px; padding-bottom: 232px; }
+  .sung { padding-top: 0; }
+  .sheet { margin-inline: calc(-1 * var(--gutter)); padding: 14px 8px 8px; border-radius: 0; }
+}
+@media (max-width: 640px) {
+  .stanza { font-size: 1.2rem; }
+  .parts li { grid-template-columns: 1fr auto; gap: 6px 12px; padding: 14px 0; }
+  .parts .segments { grid-column: 1 / -1; display: flex; }
+  .parts .segments button { flex: 1; }
+  .player-row { gap: 8px; justify-content: space-between; }
+  .player-verses { margin-left: 0; }
+  .player-verses .label { display: none; }
+  .player-verses .segments button { min-width: 38px; padding-inline: 6px; }
+  #play { min-width: 96px; padding-inline: 10px; }
+  #stop span { display: none; }
+  #stop { width: 44px; padding: 0; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .syllable { transition: none; }
+  button:active { transform: none; }
+}
+
+    .home-link { color: var(--lamp); text-underline-offset: 0.2em; }
+    main a { color: var(--lamp); text-underline-offset: 0.2em; line-height: 2; }
+    main a:hover { text-decoration-thickness: 2px; }
+  </style>
+</head>
+<body>
+
+<header class="sky" id="sky">
+  <canvas id="sky-canvas" role="img" aria-label="A winter night sky over low hills, a sleeping town, and one stable with a faint light."></canvas>
+  <div class="wrap sky-content">
+    <div id="title-block">
+      <h1>No Trumpet Woke the Sleeping Town</h1>
+      <p class="byline">A Christmas hymn in four parts.<br>Words and music by Claude, Christmas Eve 2026.</p>
+      <p class="byline"><a class="home-link" href="/">All hymns</a></p>
+    </div>
+    <section class="sung" id="sung-block" aria-label="The verse being sung">
+      <p class="sung-label" id="sung-label">Verse 1</p>
+      <p class="sung-text" id="sung-text"></p>
+    </section>
+  </div>
+</header>
+
+<main>
+  <section class="wrap score-section" aria-labelledby="score-heading">
+    <div class="score-head">
+      <div>
+        <h2 id="score-heading">Small Hours</h2>
+        <p>Select any note to start from there.</p>
+      </div>
+      <button type="button" id="follow" aria-pressed="true">Follow the music</button>
+    </div>
+    <div class="sheet"><div id="score" role="img" aria-label="Four-part score in F major, three-four time. Soprano and alto are on the treble staff, tenor and bass on the bass staff."></div></div>
+  </section>
+
+  <section class="wrap practice" aria-labelledby="practice-heading">
+    <div>
+      <h2 id="practice-heading">Learn your part</h2>
+      <p>Choose Louder to hear your line above the others. When you know it, choose Mute and sing it yourself.</p>
+      <ul class="parts" id="parts"></ul>
+    </div>
+    <div>
+      <fieldset id="sound-choice">
+        <legend>Sound</legend>
+        <div class="choices">
+          <label><input type="radio" name="sound" id="sound-organ" value="organ" checked> Organ</label>
+          <label><input type="radio" name="sound" id="sound-choir" value="choir"> Choir pad</label>
+          <label><input type="radio" name="sound" id="sound-musicbox" value="musicbox"> Music box</label>
+          <label><input type="radio" name="sound" id="sound-piano" value="piano"> Piano</label>
+        </div>
+      </fieldset>
+      <div class="tempo">
+        <div class="tempo-row">
+          <label class="field-label" for="tempo">Tempo</label>
+          <output id="tempo-value" for="tempo">88 beats a minute</output>
+        </div>
+        <input type="range" id="tempo" min="60" max="120" step="1" value="88">
+        <div class="range-ends" aria-hidden="true"><span>Slower</span><span>Faster</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap words" aria-labelledby="words-heading">
+    <div>
+      <h2 id="words-heading">The words</h2>
+      <p class="scripture">Luke 2:7–19; Mark 4:39; John 1:14</p>
+    </div>
+    <div class="poem" id="poem">
+      <p class="stanza"><span class="number">1</span><span class="line">No trumpet woke the sleeping town,</span> <span class="line">No lantern marked the stall;</span> <span class="line">The Lord of every star came down</span> <span class="line">And made Himself so small.</span></p>
+      <p class="stanza"><span class="number">2</span><span class="line">The shepherds heard it on the hill,</span> <span class="line">The least were first to know;</span> <span class="line">And heaven, that could not keep still,</span> <span class="line">Sang peace to earth below.</span></p>
+      <p class="stanza"><span class="number">3</span><span class="line">And Mary held Him, small and warm,</span> <span class="line">While all the heavens stirred;</span> <span class="line">The hand that stills the wind and storm</span> <span class="line">Lay curled without a word.</span></p>
+      <p class="stanza"><span class="number">4</span><span class="line">I have no gold, no gift to bring,</span> <span class="line">No incense rare and sweet;</span> <span class="line">I bring the heart I have, and sing,</span> <span class="line">And lay it at His feet.</span></p>
+    </div>
+  </section>
+
+  <section class="wrap notes">
+    <div>
+      <h2>About the hymn</h2>
+      <p id="about-note">Written on Christmas Eve 2026. The tune is called SMALL HOURS. It is in common meter, so it can be sung to any words in 8.6.8.6, and these words can be sung to any common-meter tune. The harmony turns once toward the dominant with a single B-natural in the tenor, leading into the word 'stall'. You are free to copy, sing and share it.</p>
+    </div>
+    <div>
+      <h2>Sheet music</h2>
+      <p>Print the four-part score, or take the hymn with you.</p>
+      <p><a href="sheet-music.pdf">Sheet music (PDF, one page)</a><br>
+      <a href="hymn.m4a">Recording of all four verses (M4A)</a><br>
+      <a href="hymn.mid">MIDI file, one verse</a></p>
+    </div>
+  </section>
+</main>
+
+<section class="player" aria-label="Player">
+  <div class="progress" id="progress"></div>
+  <div class="wrap player-row">
+    <button type="button" id="play"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="play-icon" d="M3 1.5v13l11-6.5z"/></svg><span id="play-text">Play</span></button>
+    <button type="button" id="stop" aria-label="Stop"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5h11v11h-11z"/></svg><span>Stop</span></button>
+    <div class="player-verses" role="group" aria-label="Verse">
+      <span class="label" aria-hidden="true">Verse</span>
+      <div class="segments" id="verses">
+        <button type="button" id="verse-1" data-verse="0" aria-label="Verse 1" aria-pressed="false">1</button>
+        <button type="button" id="verse-2" data-verse="1" aria-label="Verse 2" aria-pressed="false">2</button>
+        <button type="button" id="verse-3" data-verse="2" aria-label="Verse 3" aria-pressed="false">3</button>
+        <button type="button" id="verse-4" data-verse="3" aria-label="Verse 4" aria-pressed="false">4</button>
+        <button type="button" id="verse-all" data-verse="all" aria-label="All four verses" aria-pressed="true">All</button>
+      </div>
+    </div>
+    <p id="status" role="status">On a phone, turn silent mode off to hear the hymn.</p>
+  </div>
+</section>
+
+<script type="text/vnd.abc" id="hymn-abc">
+X:1
+T:No Trumpet Woke the Sleeping Town
+C:Words and music by Claude, Christmas Eve 2026
+R:Tune: SMALL HOURS (8.6.8.6, Common Meter)
+M:3/4
+L:1/4
+Q:"Gently" 1/4=88
+%%score {(S A) | (T B)}
+%%stretchlast 1
+K:F
+V:S clef=treble stem=up
+V:A clef=treble stem=down
+V:T clef=bass stem=up
+V:B clef=bass stem=down
+%
+[V:S] C | F2 G | A2 F | B2 A | G2 G |
+w: 1.~No trum-pet woke the sleep-ing town, No
+w: 2.~The shep-herds heard it on the hill, The
+w: 3.~And Ma-ry held Him, small and warm, While
+w: 4.~I have no gold, no gift to bring, No
+[V:A] C | C2 C | C2 D | F2 F | E2 E |
+[V:T] A, | A,2 G, | F,2 A, | B,2 C | C2 C |
+[V:B] F, | F,2 E, | F,2 D, | D,2 C, | C,2 C, |
+%
+[V:S] A2 B | c2 d | c3- | c2 c |
+w: lan-tern marked the stall; * The
+w: least were first to know; * And
+w: all the heav-ens stirred; * The
+w: in-cense rare and sweet; * I
+[V:A] F2 G | F2 F | E3- | E2 F |
+[V:T] C2 D | C2 =B, | G,3 | B,2 A, |
+[V:B] F,2 B, | A,2 G, | C,3- | C,2 F, |
+%
+[V:S] d2 c | B2 A | G2 F | D2 D |
+w: Lord of ev-ery star came down And
+w: heav-en, that could not keep still, Sang
+w: hand that stills the wind and storm Lay
+w: bring the heart I have, and sing, And
+[V:A] F2 F | F2 F | E2 D | B,2 B, |
+[V:T] B,2 C | D2 D | B,2 A, | G,2 F, |
+[V:B] B,2 A, | G,2 F, | C,2 D, | G,,2 B,, |
+%
+[V:S] F2 G | (AB) G | F3- | F2 |]
+w: made Him-self * so small. *
+w: peace to earth * be-low. *
+w: curled with-out * a word. *
+w: lay it at * His feet. *
+[V:A] C2 D | C2 B, | A,3- | A,2 |]
+[V:T] F,2 F, | (F, E,) E, | F,3- | F,2 |]
+[V:B] A,,2 B,, | C,2 C, | F,,3- | F,,2 |]
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/abcjs/6.4.4/abcjs-basic-min.js"></script>
+<script>
+"use strict";
+
+/* =====================================================================
+   1. The hymn
+   Each voice is a list of [MIDI pitch, length in beats].
+   A tied note is written once, with its full length. Each voice is 48 beats.
+   ===================================================================== */
+const VOICES = {
+  S: [[60,1], [65,2],[67,1], [69,2],[65,1], [70,2],[69,1], [67,2],[67,1], [69,2],[70,1], [72,2],[74,1], [72,5],
+      [72,1], [74,2],[72,1], [70,2],[69,1], [67,2],[65,1], [62,2],[62,1], [65,2],[67,1], [69,1],[70,1],[67,1], [65,5]],
+  A: [[60,1], [60,2],[60,1], [60,2],[62,1], [65,2],[65,1], [64,2],[64,1], [65,2],[67,1], [65,2],[65,1], [64,5],
+      [65,1], [65,2],[65,1], [65,2],[65,1], [64,2],[62,1], [58,2],[58,1], [60,2],[62,1], [60,2],[58,1], [57,5]],
+  T: [[57,1], [57,2],[55,1], [53,2],[57,1], [58,2],[60,1], [60,2],[60,1], [60,2],[62,1], [60,2],[59,1], [55,3], [58,2],
+      [57,1], [58,2],[60,1], [62,2],[62,1], [58,2],[57,1], [55,2],[53,1], [53,2],[53,1], [53,1],[52,1],[52,1], [53,5]],
+  B: [[53,1], [53,2],[52,1], [53,2],[50,1], [50,2],[48,1], [48,2],[48,1], [53,2],[58,1], [57,2],[55,1], [48,5],
+      [53,1], [58,2],[57,1], [55,2],[53,1], [48,2],[50,1], [43,2],[46,1], [45,2],[46,1], [48,2],[48,1], [41,5]]
+};
+
+const PART_NAMES = { S: "Soprano", A: "Alto", T: "Tenor", B: "Bass" };
+const PARTS = ["S", "A", "T", "B"];
+const VERSE_BEATS = 48;
+const SLURRED_NOTE = 26;               // soprano B-flat in bar 14: same syllable as the A before it
+const LINE_ENDS = [12, 24, 36, 48];    // every voice breathes here
+
+// A hyphen marks a syllable break inside a word. One syllable for each sung soprano note.
+const VERSES = [
+  ["No trum-pet woke the sleep-ing town,", "No lan-tern marked the stall;", "The Lord of ev-ery star came down", "And made Him-self so small."],
+  ["The shep-herds heard it on the hill,", "The least were first to know;", "And heav-en, that could not keep still,", "Sang peace to earth be-low."],
+  ["And Ma-ry held Him, small and warm,", "While all the heav-ens stirred;", "The hand that stills the wind and storm", "Lay curled with-out a word."],
+  ["I have no gold, no gift to bring,", "No in-cense rare and sweet;", "I bring the heart I have, and sing,", "And lay it at His feet."]
+];
+
+// Work out when every note starts and ends, in beats.
+const NOTES = {};
+for (const part of PARTS) {
+  let beat = 0;
+  NOTES[part] = VOICES[part].map(([midi, length]) => {
+    const note = { part, midi, start: beat, end: beat + length };
+    beat += length;
+    return note;
+  });
+}
+const SYLLABLE_STARTS = NOTES.S.filter((note, i) => i !== SLURRED_NOTE).map(note => note.start);
+
+// One verse as note-on and note-off events. Notes end a little early where singers would
+// breathe, and where the same pitch is struck again.
+const EVENTS = [];
+for (const part of PARTS) {
+  NOTES[part].forEach((note, i) => {
+    const next = NOTES[part][i + 1];
+    let gap = 0;
+    if (LINE_ENDS.includes(note.end)) gap = 0.16;
+    else if (next && next.midi === note.midi) gap = 0.07;
+    note.release = note.end - gap;
+    EVENTS.push({ beat: note.start, on: true, note }, { beat: note.release, on: false, note });
+  });
+}
+EVENTS.sort((a, b) => a.beat - b.beat || (a.on ? 1 : 0) - (b.on ? 1 : 0));
+
+const PITCH_NAMES = ["C", "D♭", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B♮"];
+const noteName = midi => PITCH_NAMES[midi % 12] + (Math.floor(midi / 12) - 1);
+const frequency = midi => 440 * Math.pow(2, (midi - 69) / 12);
+
+const $ = id => document.getElementById(id);
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+/* =====================================================================
+   2. The synthesiser
+   Every note runs: oscillators -> envelope -> release gain -> part gain
+   -> pan -> dry and reverb -> limiter -> speakers.
+   ===================================================================== */
+const PART_PAN = { S: -0.28, A: 0.18, T: -0.12, B: 0.24 };
+const PART_BALANCE = { S: 1.0, A: 0.72, T: 0.78, B: 0.92 };
+
+function makeImpulse(ctx, seconds) {
+  // Stereo noise that fades out and grows duller, like a small stone chapel.
+  const length = Math.floor(ctx.sampleRate * seconds);
+  const buffer = ctx.createBuffer(2, length, ctx.sampleRate);
+  for (let channel = 0; channel < 2; channel++) {
+    const data = buffer.getChannelData(channel);
+    let smooth = 0;
+    for (let i = 0; i < length; i++) {
+      const t = i / length;
+      const openness = 0.5 * Math.pow(1 - t, 2) + 0.04;
+      smooth += openness * ((Math.random() * 2 - 1) - smooth);
+      const onset = Math.min(1, i / (ctx.sampleRate * 0.012));
+      data[i] = smooth * onset * Math.exp(-5.5 * t);
+    }
+  }
+  return buffer;
+}
+
+function makeWave(ctx, strengths) {
+  const imag = new Float32Array(strengths.length + 1);
+  strengths.forEach((strength, i) => { imag[i + 1] = strength; });
+  return ctx.createPeriodicWave(new Float32Array(imag.length), imag);
+}
+
+class Synth {
+  constructor(ctx) {
+    this.ctx = ctx;
+    this.sounding = new Set();
+
+    this.master = ctx.createGain();
+    this.master.gain.value = 0.78;
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -8;
+    limiter.knee.value = 8;
+    limiter.ratio.value = 8;
+    limiter.attack.value = 0.004;
+    limiter.release.value = 0.2;
+    this.master.connect(limiter);
+    limiter.connect(ctx.destination);
+
+    const reverb = ctx.createConvolver();
+    reverb.buffer = makeImpulse(ctx, 2.6);
+    this.wet = ctx.createGain();
+    this.wet.gain.value = 0.32;
+    reverb.connect(this.wet);
+    this.wet.connect(this.master);
+
+    this.partGain = {};
+    for (const part of PARTS) {
+      const gain = ctx.createGain();
+      let tail = gain;
+      if (ctx.createStereoPanner) {
+        const pan = ctx.createStereoPanner();
+        pan.pan.value = PART_PAN[part];
+        gain.connect(pan);
+        tail = pan;
+      }
+      tail.connect(this.master);
+      tail.connect(reverb);
+      this.partGain[part] = gain;
+    }
+
+    // Harmonics 1, 2, 3, 4, 6 and 8 stand in for 8', 4', 2 2/3' and 2' flute and principal pipes.
+    this.organWave = makeWave(ctx, [1, 0.42, 0.16, 0.2, 0.03, 0.05, 0, 0.035]);
+    this.pianoWave = makeWave(ctx, [1, 0.55, 0.34, 0.2, 0.14, 0.09, 0.03, 0.04, 0.025, 0.015]);
+  }
+
+  setPartLevel(part, level, glide) {
+    const target = level * PART_BALANCE[part];
+    const gain = this.partGain[part].gain;
+    if (glide) gain.setTargetAtTime(target, this.ctx.currentTime, 0.04);
+    else gain.value = target;
+  }
+
+  // Starts a note at `time` and returns an object whose release(time) ends it.
+  play(sound, part, midi, time) {
+    const ctx = this.ctx;
+    const envelope = ctx.createGain();
+    const ending = ctx.createGain();       // separate from the envelope, so a release never fights an attack
+    envelope.connect(ending);
+    ending.connect(this.partGain[part]);
+    envelope.gain.setValueAtTime(0, time);
+
+    const sources = [];
+    const oscillator = (shape, hz, cents, destination) => {
+      const osc = ctx.createOscillator();
+      if (typeof shape === "string") osc.type = shape;
+      else osc.setPeriodicWave(shape);
+      osc.frequency.value = hz;
+      osc.detune.value = cents;
+      osc.connect(destination);
+      osc.start(time);
+      sources.push(osc);
+      return osc;
+    };
+    const level = value => {
+      const gain = ctx.createGain();
+      gain.gain.value = value;
+      return gain;
+    };
+    const filter = (type, hz, q) => {
+      const node = ctx.createBiquadFilter();
+      node.type = type;
+      node.frequency.value = hz;
+      node.Q.value = q;
+      return node;
+    };
+
+    const hz = frequency(midi);
+    let fade = 0.06;                        // release time constant, in seconds
+
+    if (sound === "organ") {
+      const tone = filter("lowpass", 3200, 0.3);
+      tone.connect(envelope);
+      oscillator(this.organWave, hz, -1.5, tone);
+      const second = level(0.5);
+      second.connect(tone);
+      oscillator(this.organWave, hz, 2.5, second);
+      envelope.gain.linearRampToValueAtTime(0.17, time + 0.05);
+      fade = 0.07;
+    }
+
+    if (sound === "choir") {
+      // Three singers a few cents apart. The middle one leads, so they shimmer but never cancel.
+      const breath = level(0.5);
+      const singers = [[-5, 0.4], [0, 1], [6, 0.4]].map(([cents, amount]) => {
+        const singer = level(amount);
+        singer.connect(breath);
+        return oscillator("sawtooth", hz, cents, singer);
+      });
+      const vibrato = ctx.createOscillator();
+      const depth = ctx.createGain();
+      vibrato.frequency.value = 4.9 + (midi % 5) * 0.12;
+      depth.gain.setValueAtTime(0, time);
+      depth.gain.linearRampToValueAtTime(9, time + 1.1);
+      vibrato.connect(depth);
+      singers.forEach(osc => depth.connect(osc.detune));
+      vibrato.start(time);
+      sources.push(vibrato);
+
+      // An open "ah": vocal-tract resonances, lower for the men.
+      const low = part === "T" || part === "B";
+      const formants = low ? [[600, 5, 0.9], [1040, 8, 0.42], [2400, 10, 0.12]]
+                           : [[760, 5, 0.9], [1180, 8, 0.45], [2800, 10, 0.1]];
+      for (const [centre, q, amount] of formants) {
+        const band = filter("bandpass", centre, q);
+        const strength = level(amount);
+        breath.connect(band);
+        band.connect(strength);
+        strength.connect(envelope);
+      }
+      const chest = filter("lowpass", Math.max(320, hz * 1.4), 0.4);
+      const chestLevel = level(0.5);
+      breath.connect(chest);
+      chest.connect(chestLevel);
+      chestLevel.connect(envelope);
+      envelope.gain.linearRampToValueAtTime(0.62, time + 0.24);
+      fade = 0.16;
+    }
+
+    if (sound === "musicbox") {
+      const comb = hz * 2;                  // an octave up; upper partials die first
+      for (const [ratio, amount, decay] of [[1, 1, 0.75], [3, 0.16, 0.3], [5.4, 0.07, 0.1]]) {
+        const tine = ctx.createGain();
+        tine.gain.setValueAtTime(amount, time);
+        tine.gain.setTargetAtTime(0, time + 0.004, decay);
+        tine.connect(envelope);
+        oscillator("sine", comb * ratio, 0, tine);
+      }
+      envelope.gain.linearRampToValueAtTime(0.26, time + 0.003);
+      fade = 0.35;                          // the tine keeps ringing after the note
+    }
+
+    if (sound === "piano") {
+      const tone = filter("lowpass", 1000, 0.2);   // bright at the strike, then mellow
+      tone.frequency.setValueAtTime(Math.min(6500, 1400 + hz * 7), time);
+      tone.frequency.setTargetAtTime(500 + hz * 1.8, time, 0.35);
+      tone.connect(envelope);
+      oscillator(this.pianoWave, hz, -1.2, tone);
+      const second = level(0.7);
+      second.connect(tone);
+      oscillator(this.pianoWave, hz, 1.4, second);
+      const sustain = 2.4 * Math.pow(2, (60 - midi) / 24);
+      envelope.gain.linearRampToValueAtTime(0.23, time + 0.006);
+      envelope.gain.setTargetAtTime(0.13, time + 0.006, 0.12);
+      envelope.gain.setTargetAtTime(0, time + 0.45, sustain);
+      fade = 0.1;
+    }
+
+    const voice = {
+      release: (when, quick) => {
+        const tau = quick ? 0.03 : fade;
+        ending.gain.cancelScheduledValues(when);
+        ending.gain.setTargetAtTime(0, when, tau);
+        sources.forEach(source => source.stop(when + tau * 8));
+      }
+    };
+    this.sounding.add(voice);
+    sources[0].onended = () => {
+      this.sounding.delete(voice);
+      ending.disconnect();
+    };
+    return voice;
+  }
+
+  silence() {
+    const now = this.ctx.currentTime;
+    this.sounding.forEach(voice => voice.release(now, true));
+    this.sounding.clear();
+  }
+}
+
+/* =====================================================================
+   3. The player
+   Position is counted in beats across the whole playlist. A short timer
+   looks ahead and hands events to the audio clock, which keeps the time.
+   ===================================================================== */
+const player = {
+  ctx: null,
+  synth: null,
+  sound: "organ",
+  tempo: 88,
+  selection: "all",
+  playlist: [0, 1, 2, 3],
+  playing: false,
+  position: 0,           // where to resume, in beats
+  anchorTime: 0,         // an audio-clock time...
+  anchorBeat: 0,         // ...and the beat that falls on it
+  horizon: 0,            // events before this time are already scheduled
+  verseIndex: 0,
+  eventIndex: 0,
+  held: new Map(),
+  timer: null,
+  partState: { S: "normal", A: "normal", T: "normal", B: "normal" }
+};
+
+const totalBeats = () => player.playlist.length * VERSE_BEATS;
+const timeOfBeat = beat => player.anchorTime + (beat - player.anchorBeat) * 60 / player.tempo;
+const beatAtTime = time => player.anchorBeat + (time - player.anchorTime) * player.tempo / 60;
+
+function currentBeat() {
+  if (!player.playing) return player.position;
+  const latency = player.ctx.outputLatency || player.ctx.baseLatency || 0;
+  const beat = beatAtTime(player.ctx.currentTime - latency);
+  return Math.min(totalBeats(), Math.max(player.position, beat));
+}
+
+function applyPartLevels(glide) {
+  if (!player.synth) return;
+  const anyLouder = PARTS.some(part => player.partState[part] === "louder");
+  for (const part of PARTS) {
+    const state = player.partState[part];
+    const level = state === "muted" ? 0 : state === "louder" ? 1.35 : anyLouder ? 0.28 : 1;
+    player.synth.setPartLevel(part, level, glide);
+  }
+}
+
+// Browsers may refuse to start sound. Resolve to true only if the clock is really running.
+async function wakeAudio() {
+  try {
+    if (!player.ctx) {
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if (!Context) return false;
+      player.ctx = new Context();
+      player.synth = new Synth(player.ctx);
+      applyPartLevels(false);
+      player.ctx.addEventListener("statechange", () => {
+        if (player.playing && player.ctx.state !== "running") pause();
+      });
+    }
+    if (player.ctx.state !== "running") {
+      await Promise.race([player.ctx.resume(), new Promise(done => setTimeout(done, 1500))]);
+    }
+    return player.ctx.state === "running";
+  } catch (error) {
+    return false;
+  }
+}
+
+function startVoice(note, time) {
+  player.held.set(note, player.synth.play(player.sound, note.part, note.midi, time));
+}
+
+function beginAt(beat) {
+  if (beat >= totalBeats()) beat = 0;
+  player.synth.silence();
+  player.held.clear();
+  const startTime = player.ctx.currentTime + 0.08;
+  player.position = beat;
+  player.anchorTime = startTime;
+  player.anchorBeat = beat;
+  player.horizon = startTime;
+  player.verseIndex = Math.floor(beat / VERSE_BEATS);
+  const local = beat - player.verseIndex * VERSE_BEATS;
+  player.eventIndex = EVENTS.findIndex(event => event.beat >= local);
+  if (player.eventIndex < 0) player.eventIndex = EVENTS.length;
+  // Pick up notes that were already sounding at this point.
+  for (const part of PARTS) {
+    for (const note of NOTES[part]) {
+      if (note.start < local && note.release > local) startVoice(note, startTime);
+    }
+  }
+}
+
+function schedule() {
+  if (!player.playing) return;
+  // Hidden tabs run timers about once a second, so look further ahead there.
+  const now = player.ctx.currentTime;
+  player.horizon = Math.max(player.horizon, now + (document.hidden ? 2.2 : 0.16));
+  while (player.verseIndex < player.playlist.length) {
+    if (player.eventIndex >= EVENTS.length) {
+      player.verseIndex++;
+      player.eventIndex = 0;
+      continue;
+    }
+    const event = EVENTS[player.eventIndex];
+    const time = timeOfBeat(player.verseIndex * VERSE_BEATS + event.beat);
+    if (time > player.horizon) break;
+    const when = Math.max(time, now);
+    if (event.on) {
+      startVoice(event.note, when);
+    } else {
+      const voice = player.held.get(event.note);
+      if (voice) voice.release(when);
+      player.held.delete(event.note);
+    }
+    player.eventIndex++;
+  }
+  if (beatAtTime(now) >= totalBeats() + 0.5) stop();
+}
+
+let waking = false;
+async function play(fromBeat) {
+  if (waking) return;
+  waking = true;
+  const ready = await wakeAudio();
+  waking = false;
+  if (!ready) {
+    showStatus("Your browser did not start the sound. Press Play again.", true);
+    return;
+  }
+  showStatus("");
+  if (typeof fromBeat === "number") player.position = fromBeat;
+  player.playing = true;
+  beginAt(player.position);
+  clearInterval(player.timer);
+  player.timer = setInterval(schedule, 25);
+  schedule();
+  setFollowing(scoreIsVisible());
+  showPlayState();
+  requestAnimationFrame(updateDisplay);
+}
+
+function pause() {
+  if (!player.playing) return;
+  player.position = currentBeat();
+  player.playing = false;
+  clearInterval(player.timer);
+  player.synth.silence();
+  player.held.clear();
+  showPlayState();
+}
+
+function stop() {
+  if (player.playing) pause();
+  player.position = 0;
+  showPlayState();
+  showPosition(0, false);
+}
+
+function setTempo(tempo) {
+  if (player.playing) {
+    // Change speed at the edge of what is already scheduled, so nothing overlaps.
+    const beat = beatAtTime(player.horizon);
+    player.anchorTime = player.horizon;
+    player.anchorBeat = beat;
+  }
+  player.tempo = tempo;
+}
+
+function chooseVerse(choice) {
+  const beat = currentBeat();
+  const verseNow = player.playlist[Math.min(player.playlist.length - 1, Math.floor(beat / VERSE_BEATS))];
+  const withinVerse = beat % VERSE_BEATS;
+  player.selection = choice;
+  if (choice === "all") {
+    // Carry on from the same place if something is playing; otherwise start with verse 1.
+    player.playlist = [0, 1, 2, 3];
+    player.position = beat > 0 ? verseNow * VERSE_BEATS + withinVerse : 0;
+  } else {
+    player.playlist = [choice];
+    player.position = 0;
+  }
+  document.querySelectorAll("#verses button").forEach(button => {
+    button.setAttribute("aria-pressed", String(button.dataset.verse === String(choice)));
+  });
+  if (player.playing) beginAt(player.position);
+  showPosition(player.position, player.playing);
+}
+
+/* =====================================================================
+   4. The score
+   ===================================================================== */
+const score = {
+  notes: [],          // { start, end, system, elements }
+  systemCount: 0,
+  width: 0,
+  shownVerse: null,
+  activeSystem: -1,
+  following: true
+};
+
+// Rebuild the ABC with a chosen number of bars on each line, and only the verses wanted.
+// Notes and words are untouched. Only the line breaks move.
+function layOutAbc(source, barsPerLine, verseWanted) {
+  const header = [];
+  const bars = { S: [], A: [], T: [], B: [] };
+  const lyrics = [[], [], [], []];
+  let lastCount = 0;
+  let verse = 0;
+  const countNotes = text => (text.match(/[A-Ga-g]/g) || []).length;
+
+  for (const line of source.trim().split("\n")) {
+    const music = line.match(/^\[V:([SATB])\]\s*(.*)$/);
+    if (music) {
+      const pieces = music[2].replace(/\|\]\s*$/, "").split("|").map(piece => piece.trim()).filter(Boolean);
+      bars[music[1]].push(...pieces);
+      if (music[1] === "S") { lastCount = countNotes(music[2]); verse = 0; }
+    } else if (/^w:/.test(line)) {
+      const tokens = line.slice(2).trim().match(/[^\s\-_*]+-?|[_*]/g) || [];
+      while (tokens.length < lastCount) tokens.push("*");
+      lyrics[verse++].push(...tokens);
+    } else if (!/^(T:|C:|R:|%(?!%)|\s*$)/.test(line)) {
+      header.push(line);
+    }
+  }
+
+  const output = [...header];
+  let taken = 0;
+  for (let first = 0; first < 17;) {
+    const last = first === 0 ? barsPerLine + 1 : Math.min(17, first + barsPerLine);   // the pickup joins bar 1
+    const end = last >= 17 ? " |]" : " |";
+    for (const part of PARTS) {
+      output.push("[V:" + part + "] " + bars[part].slice(first, last).join(" | ") + end);
+      if (part !== "S") continue;
+      const count = countNotes(bars.S.slice(first, last).join(" "));
+      lyrics.forEach((tokens, i) => {
+        if (verseWanted !== null && i !== verseWanted) return;
+        output.push("w: " + tokens.slice(taken, taken + count).join(" ").replace(/- (?=[^_*])/g, "-"));
+      });
+      taken += count;
+    }
+    first = last;
+  }
+  return output.join("\n");
+}
+
+function renderScore() {
+  const container = $("score");
+  if (!window.ABCJS) {
+    container.innerHTML = '<p class="score-missing">The score did not load. The sound, the parts and the words still work.</p>';
+    return;
+  }
+  const width = container.clientWidth;
+  const barsPerLine = width >= 940 ? 8 : width >= 560 ? 4 : 2;
+  const narrow = barsPerLine === 2;
+  const verse = narrow ? shownVerse() : null;
+  score.width = width;
+  score.shownVerse = verse;
+  container.dataset.line = narrow ? 1 : shownVerse() + 1;
+
+  const abc = layOutAbc($("hymn-abc").textContent, barsPerLine, verse);
+  // abcjs sets a fixed width on the element it draws in, so give it an inner one.
+  const page = document.createElement("div");
+  container.replaceChildren(page);
+  const [tune] = ABCJS.renderAbc(page, abc, {
+    add_classes: true,
+    staffwidth: width - 14,
+    paddingleft: 6, paddingright: 6, paddingtop: 6, paddingbottom: 6,
+    foregroundColor: "#18222a",
+    selectionColor: "#18222a",
+    format: {
+      vocalfont: "Alegreya Sans " + (narrow ? 15 : 14),
+      tempofont: "Alegreya Sans 14"
+    }
+  });
+
+  // Note onsets come from the engraved durations, so tied heads light one after the other.
+  score.notes = [];
+  const elapsed = {};
+  let system = 0;
+  for (const line of tune.lines) {
+    if (!line.staff) continue;
+    line.staff.forEach((staff, staffIndex) => staff.voices.forEach((voice, voiceIndex) => {
+      const key = staffIndex + "-" + voiceIndex;
+      elapsed[key] = elapsed[key] || 0;
+      for (const item of voice) {
+        if (item.el_type !== "note" || !item.duration) continue;
+        const beats = item.duration * 4;
+        const elements = item.abselem ? item.abselem.elemset.filter(Boolean) : [];
+        score.notes.push({ start: elapsed[key], end: elapsed[key] + beats, system, elements, key, lit: false });
+        elapsed[key] += beats;
+      }
+    }));
+    system++;
+  }
+  score.systemCount = system;
+  score.activeSystem = -1;
+  if (player.playing || player.position > 0) lightScore(currentBeat() % VERSE_BEATS);
+}
+
+function lightScore(beat) {
+  let active = -1;
+  for (const note of score.notes) {
+    const lit = beat !== null && beat >= note.start && beat < note.end;
+    if (lit && active < 0) active = note.system;
+    if (lit !== note.lit) {
+      note.elements.forEach(element => element.classList.toggle("sounding", lit));
+      note.lit = lit;
+    }
+  }
+  if (active !== score.activeSystem) {
+    score.activeSystem = active;
+    if (active >= 0 && player.playing && score.following) scrollToSystem(active);
+  }
+}
+
+function systemBox(system) {
+  let top = Infinity, bottom = -Infinity;
+  for (const note of score.notes) {
+    if (note.system !== system) continue;
+    for (const element of note.elements) {
+      const box = element.getBoundingClientRect();
+      top = Math.min(top, box.top);
+      bottom = Math.max(bottom, box.bottom);
+    }
+  }
+  return { top, bottom };
+}
+
+const viewBottom = () => window.innerHeight - document.querySelector(".player").offsetHeight;
+
+function scoreIsVisible() {
+  const box = $("score").getBoundingClientRect();
+  return box.bottom > 80 && box.top < viewBottom() - 160;
+}
+
+function scrollToSystem(system) {
+  const box = systemBox(system);
+  if (!isFinite(box.top)) return;
+  if (box.top >= 24 && box.bottom <= viewBottom() - 24) return;     // already in view
+  const middle = window.scrollY + (box.top + box.bottom) / 2;
+  window.scrollTo({ top: middle - viewBottom() / 2, behavior: reducedMotion.matches ? "auto" : "smooth" });
+}
+
+function setFollowing(on) {
+  score.following = on;
+  $("follow").setAttribute("aria-pressed", String(on));
+}
+
+// Following stops when the reader scrolls the music out of view.
+let scrollCheck = null;
+function readerScrolled() {
+  clearTimeout(scrollCheck);
+  scrollCheck = setTimeout(() => {
+    if (!player.playing || !score.following || score.activeSystem < 0) return;
+    const box = systemBox(score.activeSystem);
+    if (box.bottom < 40 || box.top > viewBottom() - 40) setFollowing(false);
+  }, 180);
+}
+window.addEventListener("wheel", readerScrolled, { passive: true });
+window.addEventListener("touchmove", readerScrolled, { passive: true });
+window.addEventListener("keydown", event => {
+  if (["PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown"].includes(event.key)) readerScrolled();
+});
+
+$("follow").addEventListener("click", () => {
+  setFollowing(!score.following);
+  if (score.following) scrollToSystem(Math.max(0, score.activeSystem));
+});
+
+// Selecting the page starts the music from the nearest soprano note.
+$("score").addEventListener("click", event => {
+  let best = null, bestDistance = Infinity;
+  for (let system = 0; system < score.systemCount; system++) {
+    const box = systemBox(system);
+    const away = Math.max(0, box.top - event.clientY, event.clientY - box.bottom);
+    for (const note of score.notes) {
+      if (note.system !== system || note.key !== "0-0" || !note.elements[0]) continue;
+      const head = note.elements[0].getBoundingClientRect();
+      const distance = away * 20 + Math.abs(head.left + head.width / 2 - event.clientX);
+      if (distance < bestDistance) { bestDistance = distance; best = note; }
+    }
+  }
+  if (!best) return;
+  const verseStart = Math.floor(currentBeat() / VERSE_BEATS) * VERSE_BEATS;
+  play(Math.min(verseStart, totalBeats() - VERSE_BEATS) + best.start);
+});
+
+/* =====================================================================
+   5. The night sky
+   The melody is hidden in the sky: every soprano note has its own star,
+   placed left to right in time and higher for higher notes.
+   ===================================================================== */
+const sky = {
+  canvas: $("sky-canvas"),
+  backdrop: document.createElement("canvas"),
+  width: 0, height: 0,
+  stars: [], tuneStars: [], guide: null, stable: null, foreground: null,
+  warmth: 0.12, warmthTarget: 0.12,
+  visible: true, running: false
+};
+
+function seededRandom(seed) {
+  return () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+}
+
+function buildSky() {
+  const host = $("sky");
+  const width = host.clientWidth, height = host.clientHeight;
+  const ratio = Math.min(2, window.devicePixelRatio || 1);
+  sky.width = width;
+  sky.height = height;
+  for (const canvas of [sky.canvas, sky.backdrop]) {
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    canvas.getContext("2d").setTransform(ratio, 0, 0, ratio, 0, 0);
+  }
+
+  const small = width <= 760;
+  const random = seededRandom(1224);
+  const horizon = height - (small ? 92 : 112);
+  const ridge = (base, tall, stretch, shift) => x =>
+    base - tall * (0.5 + 0.3 * Math.sin(x / stretch + shift) + 0.2 * Math.sin(x / (stretch * 0.43) + shift * 2.3));
+  const farRidge = ridge(horizon + 12, small ? 34 : 48, small ? 130 : 250, 1.1);
+  const midRidge = ridge(horizon + 44, small ? 28 : 38, small ? 170 : 330, 3.6);
+  const nearRidge = ridge(height - 12, 26, small ? 120 : 260, 5.2);
+
+  // Backdrop: sky, hills and town. None of it moves.
+  const paint = sky.backdrop.getContext("2d");
+  const gradient = paint.createLinearGradient(0, 0, 0, horizon + 20);
+  gradient.addColorStop(0, "#0a151e");
+  gradient.addColorStop(0.6, "#11283a");
+  gradient.addColorStop(1, "#2a4a58");
+  paint.fillStyle = gradient;
+  paint.fillRect(0, 0, width, height);
+
+  const hill = (shape, colour) => {
+    paint.fillStyle = colour;
+    paint.beginPath();
+    paint.moveTo(0, height);
+    for (let x = 0; x <= width + 4; x += 4) paint.lineTo(x, shape(x));
+    paint.lineTo(width, height);
+    paint.fill();
+  };
+  hill(farRidge, "#1c3541");
+  hill(midRidge, "#152832");
+
+  // Flat-roofed houses, every window dark.
+  const townFrom = small ? width * 0.08 : width * 0.6;
+  const townTo = small ? width * 0.62 : width * 0.9;
+  const unit = small ? 0.8 : 1.15;
+  for (let row = 0; row < 2; row++) {
+    let x = townFrom + row * 14;
+    while (x < townTo) {
+      const w = (15 + random() * 17) * unit;
+      const centre = 1 - Math.abs((x - townFrom) / (townTo - townFrom) - 0.5) * 1.3;
+      const h = (9 + random() * 10 + centre * 12) * unit * (row ? 0.75 : 1);
+      const ground = midRidge(x + w / 2) + 7 + row * 9;
+      const wall = paint.createLinearGradient(0, ground - h, 0, ground + 10);
+      wall.addColorStop(0, row ? "#1f3743" : "#1a303b");
+      wall.addColorStop(0.55, row ? "#1f3743" : "#1a303b");
+      wall.addColorStop(1, "#152832");                    // the walls sink into the hillside
+      paint.fillStyle = wall;
+      paint.fillRect(x, ground - h, w, h + 10);
+      paint.fillStyle = "rgba(190, 214, 222, 0.2)";      // starlight along the roof
+      paint.fillRect(x, ground - h, w, 1);
+      if (random() > 0.72) {
+        paint.fillStyle = row ? "#1f3743" : "#1a303b";
+        paint.beginPath();
+        paint.arc(x + w / 2, ground - h, w * 0.3, Math.PI, 0);
+        paint.fill();
+      }
+      paint.fillStyle = "#0d1a22";
+      paint.fillRect(x + w * (0.25 + random() * 0.35), ground - h * 0.62, 2.4 * unit, 3.6 * unit);
+      x += w + (random() > 0.7 ? 9 * unit : -1);
+    }
+  }
+  sky.foreground = new Path2D();                          // drawn last, in front of the stable's glow
+  sky.foreground.moveTo(0, height);
+  for (let x = 0; x <= width + 4; x += 4) sky.foreground.lineTo(x, nearRidge(x));
+  sky.foreground.lineTo(width, height);
+
+  // The stable stands apart from the town.
+  const stableX = small ? width * 0.81 : width * 0.47;
+  sky.stable = { x: stableX, y: midRidge(stableX) + 12, size: small ? 1 : 1.35 };
+  sky.guide = { x: small ? width * 0.84 : width * 0.505, y: small ? 44 : 84, size: small ? 1 : 1.3 };
+
+  // Stars keep clear of the words.
+  const origin = host.getBoundingClientRect();
+  const quiet = [$("title-block"), $("sung-block")].map(block => {
+    const box = block.getBoundingClientRect();
+    return { left: box.left - origin.left - 10, right: box.right - origin.left + 10, top: box.top - origin.top - 6, bottom: box.bottom - origin.top + 8 };
+  });
+  sky.stars = [];
+  const count = Math.round(width * horizon / 3600);
+  for (let i = 0; i < count; i++) {
+    const x = random() * width, y = Math.pow(random(), 1.2) * (horizon - 20);
+    const size = 0.45 + Math.pow(random(), 4) * 1.1;
+    const light = 0.3 + random() * 0.5, phase = random() * 6.28, speed = 0.25 + random() * 0.5;
+    const behindWords = quiet.some(box => x > box.left && x < box.right && y > box.top && y < box.bottom);
+    if (!behindWords) sky.stars.push({ x, y, size, light, phase, speed });
+  }
+
+  const bandHeight = small ? 70 : 92;
+  const bandBottom = horizon - (small ? 40 : 52);
+  const oldGlow = sky.tuneStars.map(star => [star.glow, star.hold, star.ripple]);
+  sky.tuneStars = NOTES.S.map((note, i) => ({
+    x: width * (0.06 + 0.88 * note.start / 44),
+    y: bandBottom - bandHeight * (note.midi - 60) / 14,
+    glow: oldGlow[i] ? oldGlow[i][0] : 0,       // brightness now
+    hold: oldGlow[i] ? oldGlow[i][1] : 0,       // brightness it settles to
+    ripple: oldGlow[i] ? oldGlow[i][2] : 1,     // 0 to 1 while a ring spreads
+    phase: i * 1.7
+  }));
+}
+
+function glowAt(paint, x, y, radius, rgb, alpha) {
+  const gradient = paint.createRadialGradient(x, y, 0, x, y, radius);
+  gradient.addColorStop(0, "rgba(" + rgb + "," + alpha + ")");
+  gradient.addColorStop(0.35, "rgba(" + rgb + "," + alpha * 0.32 + ")");
+  gradient.addColorStop(1, "rgba(" + rgb + ",0)");
+  paint.fillStyle = gradient;
+  paint.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+}
+
+function drawSky(seconds) {
+  const paint = sky.canvas.getContext("2d");
+  paint.drawImage(sky.backdrop, 0, 0, sky.width, sky.height);
+  const dot = (x, y, r) => { paint.beginPath(); paint.arc(x, y, r, 0, 6.2832); paint.fill(); };
+
+  paint.fillStyle = "#dfe9ec";
+  for (const star of sky.stars) {
+    paint.globalAlpha = star.light * (0.78 + 0.22 * Math.sin(seconds * star.speed + star.phase));
+    dot(star.x, star.y, star.size);
+  }
+  paint.globalAlpha = 1;
+
+  for (const star of sky.tuneStars) {
+    const rest = 0.5 + 0.08 * Math.sin(seconds * 0.5 + star.phase);
+    if (star.glow > 0.01) glowAt(paint, star.x, star.y, 10 + 16 * star.glow, "255,226,176", 0.55 * star.glow);
+    paint.fillStyle = "rgba(255,240,214," + Math.min(1, rest + star.glow) + ")";
+    dot(star.x, star.y, 1.1 + 1.1 * star.glow);
+    if (star.ripple < 1) {
+      paint.strokeStyle = "rgba(255,226,176," + 0.26 * Math.pow(1 - star.ripple, 2) + ")";
+      paint.lineWidth = 1;
+      paint.beginPath();
+      paint.arc(star.x, star.y, 6 + 44 * star.ripple, 0, 6.2832);
+      paint.stroke();
+    }
+  }
+
+  // The one bright star.
+  const guide = sky.guide;
+  const shine = 0.9 + 0.1 * Math.sin(seconds * 0.6);
+  glowAt(paint, guide.x, guide.y, 46 * guide.size, "226,238,240", 0.5 * shine);
+  paint.fillStyle = "#fbfaf2";
+  const point = (long, wide) => {
+    paint.beginPath();
+    paint.moveTo(guide.x, guide.y - long);
+    paint.quadraticCurveTo(guide.x, guide.y, guide.x + wide, guide.y);
+    paint.quadraticCurveTo(guide.x, guide.y, guide.x, guide.y + long * 1.5);
+    paint.quadraticCurveTo(guide.x, guide.y, guide.x - wide, guide.y);
+    paint.quadraticCurveTo(guide.x, guide.y, guide.x, guide.y - long);
+    paint.fill();
+  };
+  point(15 * guide.size * shine, 10 * guide.size * shine);
+  dot(guide.x, guide.y, 2.1 * guide.size);
+
+  // The stable: a low roof on posts, with a lamp inside.
+  const { x, y, size } = sky.stable;
+  const warmth = sky.warmth;
+  glowAt(paint, x, y - 8 * size, (44 + 70 * warmth) * size, "239,185,100", 0.2 + 0.42 * warmth);
+  paint.fillStyle = "#0b151c";
+  paint.fillRect(x - 19 * size, y - 16 * size, 38 * size, 20 * size);
+  const lamp = paint.createRadialGradient(x, y - 4 * size, 1, x, y - 4 * size, 17 * size);
+  lamp.addColorStop(0, "rgba(255,226,160," + (0.6 + 0.4 * warmth) + ")");
+  lamp.addColorStop(1, "rgba(190,110,40," + (0.3 + 0.45 * warmth) + ")");
+  paint.fillStyle = lamp;
+  paint.fillRect(x - 12 * size, y - 13 * size, 24 * size, 16 * size);
+  paint.fillStyle = "#0b151c";
+  paint.fillRect(x - 1 * size, y - 13 * size, 1.6 * size, 16 * size);
+  paint.beginPath();                                      // manger
+  paint.moveTo(x + 3 * size, y - 3 * size);
+  paint.lineTo(x + 10 * size, y - 3 * size);
+  paint.lineTo(x + 8.6 * size, y + 1 * size);
+  paint.lineTo(x + 4.4 * size, y + 1 * size);
+  paint.fill();
+  paint.beginPath();                                      // roof
+  paint.moveTo(x - 24 * size, y - 14 * size);
+  paint.lineTo(x - 5 * size, y - 27 * size);
+  paint.lineTo(x + 24 * size, y - 14 * size);
+  paint.fill();
+
+  paint.fillStyle = "#0c1923";
+  paint.fill(sky.foreground);
+}
+
+let lastFrame = 0;
+function skyFrame(milliseconds) {
+  if (!sky.visible || document.hidden || reducedMotion.matches) { sky.running = false; return; }
+  requestAnimationFrame(skyFrame);
+  const step = Math.min(0.1, (milliseconds - lastFrame) / 1000);
+  if (step < 0.03) return;                                // about 30 frames a second is plenty
+  lastFrame = milliseconds;
+  for (const star of sky.tuneStars) {
+    star.glow += (star.hold - star.glow) * (1 - Math.exp(-step / 0.9));
+    if (star.ripple < 1) star.ripple = Math.min(1, star.ripple + step / 2.4);
+  }
+  sky.warmth += (sky.warmthTarget - sky.warmth) * (1 - Math.exp(-step / 1.6));
+  drawSky(milliseconds / 1000);
+}
+
+function runSky() {
+  if (reducedMotion.matches) {
+    sky.warmth = 0.5;
+    sky.tuneStars.forEach(star => { star.glow = 0.25; star.ripple = 1; });
+    drawSky(0);
+  } else if (!sky.running) {
+    sky.running = true;
+    requestAnimationFrame(skyFrame);
+  }
+}
+
+function singStar(index) {
+  if (reducedMotion.matches) return;
+  if (index === 0) sky.tuneStars.forEach(star => { star.hold = 0; });
+  const star = sky.tuneStars[index];
+  star.glow = 1;
+  star.hold = 0.22;
+  star.ripple = 0;
+}
+
+/* =====================================================================
+   6. Showing what is sounding
+   ===================================================================== */
+const shown = { verse: -1, syllable: -1, sopranoNote: -1 };
+let syllableElements = [];
+
+function shownVerse() {
+  const index = Math.min(player.playlist.length - 1, Math.floor(currentBeat() / VERSE_BEATS));
+  return player.playlist[index];
+}
+
+function showVerse(verse) {
+  if (verse === shown.verse) return;
+  shown.verse = verse;
+  shown.syllable = -1;
+  $("sung-label").textContent = "Verse " + (verse + 1);
+  const text = $("sung-text");
+  text.textContent = "";
+  syllableElements = [];
+  for (const line of VERSES[verse]) {
+    const lineElement = document.createElement("span");
+    lineElement.className = "line";
+    line.split(" ").forEach((word, i) => {
+      if (i) lineElement.append(" ");
+      for (const syllable of word.split("-")) {
+        const span = document.createElement("span");
+        span.className = "syllable";
+        span.textContent = syllable;
+        lineElement.append(span);
+        syllableElements.push(span);
+      }
+    });
+    text.append(lineElement, " ");
+  }
+  if (score.shownVerse !== null && score.shownVerse !== verse) renderScore();
+  $("score").dataset.line = score.shownVerse === null ? verse + 1 : 1;
+}
+
+function showPosition(beat, sounding) {
+  const index = Math.min(player.playlist.length - 1, Math.floor(beat / VERSE_BEATS));
+  const local = beat - index * VERSE_BEATS;
+  const active = sounding || beat > 0;
+  showVerse(player.playlist[index]);
+
+  let syllable = -1;
+  if (active) SYLLABLE_STARTS.forEach((start, i) => { if (local >= start) syllable = i; });
+  if (syllable !== shown.syllable) {
+    syllableElements.forEach((element, i) => element.classList.toggle("now", i === syllable));
+    shown.syllable = syllable;
+  }
+
+  for (const part of PARTS) {
+    const note = active ? NOTES[part].find(n => local >= n.start && local < n.end) : null;
+    const label = $("note-" + part);
+    const text = note ? noteName(note.midi) : "–";
+    if (label.textContent !== text) label.textContent = text;
+    label.classList.toggle("live", Boolean(note) && sounding && player.partState[part] !== "muted");
+  }
+
+  lightScore(active ? local : null);
+
+  const sopranoNote = active ? NOTES.S.findIndex(n => local >= n.start && local < n.end) : -1;
+  if (sounding && sopranoNote >= 0 && sopranoNote !== shown.sopranoNote) singStar(sopranoNote);
+  shown.sopranoNote = sopranoNote;
+  if (!active) sky.tuneStars.forEach(star => { star.hold = 0; });
+  sky.warmthTarget = active ? 0.15 + 0.85 * beat / totalBeats() : 0.12;
+
+  $("progress").style.transform = "scaleX(" + beat / totalBeats() + ")";
+}
+
+function updateDisplay() {
+  if (!player.playing) return;
+  showPosition(currentBeat(), true);
+  requestAnimationFrame(updateDisplay);
+}
+
+function showPlayState() {
+  $("play-text").textContent = player.playing ? "Pause" : "Play";
+  $("play-icon").setAttribute("d", player.playing ? "M3 2h3.6v12H3zM9.4 2H13v12H9.4z" : "M3 1.5v13l11-6.5z");
+}
+
+function showStatus(message, problem) {
+  $("status").textContent = message;
+  $("status").classList.toggle("problem", Boolean(problem));
+}
+
+/* =====================================================================
+   7. Controls
+   ===================================================================== */
+for (const part of PARTS) {
+  const row = document.createElement("li");
+  const states = [["normal", "Normal"], ["louder", "Louder"], ["muted", "Mute"]];
+  row.innerHTML =
+    '<span class="part-name">' + PART_NAMES[part] + "</span>" +
+    '<span class="part-note" id="note-' + part + '">–</span>' +
+    '<div class="segments" role="group" aria-label="' + PART_NAMES[part] + '">' +
+    states.map(([state, label]) =>
+      '<button type="button" id="part-' + part + "-" + state + '" data-state="' + state +
+      '" aria-pressed="' + (state === "normal") + '">' + label + "</button>").join("") +
+    "</div>";
+  row.querySelectorAll("button").forEach(button => button.addEventListener("click", () => {
+    player.partState[part] = button.dataset.state;
+    row.querySelectorAll("button").forEach(other =>
+      other.setAttribute("aria-pressed", String(other === button)));
+    applyPartLevels(true);
+  }));
+  $("parts").append(row);
+}
+
+const togglePlay = () => { if (player.playing) pause(); else play(); };
+$("play").addEventListener("click", togglePlay);
+$("stop").addEventListener("click", stop);
+$("verses").addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (button) chooseVerse(button.dataset.verse === "all" ? "all" : Number(button.dataset.verse));
+});
+$("sound-choice").addEventListener("change", event => {
+  player.sound = event.target.value;
+  if (player.playing) beginAt(currentBeat());
+});
+$("tempo").addEventListener("input", event => {
+  setTempo(Number(event.target.value));
+  $("tempo-value").textContent = event.target.value + " beats a minute";
+});
+document.addEventListener("keydown", event => {
+  if (event.code !== "Space" || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.target.closest && event.target.closest("button, input, select, textarea, a, [contenteditable]")) return;
+  event.preventDefault();
+  togglePlay();
+});
+
+/* =====================================================================
+   8. Start
+   ===================================================================== */
+function redrawSky() {
+  buildSky();
+  runSky();
+  if (!reducedMotion.matches) drawSky(performance.now() / 1000);
+}
+
+showPosition(0, false);
+renderScore();
+redrawSky();
+
+let resizeTimer = null;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (Math.abs($("score").clientWidth - score.width) > 2) renderScore();
+    if ($("sky").clientWidth !== sky.width || $("sky").clientHeight !== sky.height) redrawSky();
+  }, 150);
+});
+
+// Lyrics are spaced by measuring text, so engrave again once the typeface has arrived.
+if (document.fonts && document.fonts.load) {
+  Promise.all([document.fonts.load('16px "Goudy Bookletter 1911"'), document.fonts.load('16px "Alegreya Sans"')])
+    .then(() => { renderScore(); redrawSky(); }, () => {});
+}
+if ("IntersectionObserver" in window) {
+  new IntersectionObserver(entries => {
+    sky.visible = entries[entries.length - 1].isIntersecting;
+    if (sky.visible) runSky();
+  }).observe($("sky"));
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) runSky(); });
+reducedMotion.addEventListener("change", redrawSky);
+</script>
+</body>
+</html>

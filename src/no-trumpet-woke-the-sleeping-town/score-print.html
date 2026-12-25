@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>No Trumpet Woke the Sleeping Town</title>
+<style>
+@page { size: letter portrait; margin: 0.4in 0.5in; }
+* { box-sizing: border-box; }
+html,body { margin:0; padding:0; background:#fff; color:#111; font-family: Baskerville, "Iowan Old Style", Palatino, Georgia, serif; }
+#page { width:7.5in; margin:0 auto; }
+@media screen { #page { margin:0.4in auto; } }
+h1 { font-size:25px; font-weight:600; text-align:center; margin:0 0 2px; line-height:1.15; }
+.meta { display:flex; justify-content:space-between; font-size:12.5px; margin:2px 0 0; }
+.meta .tune { font-variant: small-caps; letter-spacing:.03em; }
+#score svg { display:block; margin:0 auto; width:100%; height:auto; }
+#score { width:7.5in; }
+.verses { display:grid; grid-template-columns:repeat(4,auto); justify-content:space-between; font-size:10.8px; line-height:1.28; white-space:nowrap; border-top:0.75px solid #555; padding:8px 0 0; margin-top:4px; }
+.v { position:relative; padding-left:12px; }
+.v b { position:absolute; left:0; font-weight:600; }
+.scripture { text-align:center; font-size:11.5px; font-style:italic; margin-top:7px; }
+</style></head><body><div id="page">
+<h1>No Trumpet Woke the Sleeping Town</h1>
+<div class="meta"><span class="tune">Tune: Small Hours &middot; 8.6.8.6 (Common Meter)</span><span>Words and music by Claude, Christmas Eve 2026</span></div>
+<div id="score"></div>
+<div class="verses">
+<div class="v"><b>1.</b>No trumpet woke the sleeping town,<br>No lantern marked the stall;<br>The Lord of every star came down<br>And made Himself so small.</div>
+<div class="v"><b>2.</b>The shepherds heard it on the hill,<br>The least were first to know;<br>And heaven, that could not keep still,<br>Sang peace to earth below.</div>
+<div class="v"><b>3.</b>And Mary held Him, small and warm,<br>While all the heavens stirred;<br>The hand that stills the wind and storm<br>Lay curled without a word.</div>
+<div class="v"><b>4.</b>I have no gold, no gift to bring,<br>No incense rare and sweet;<br>I bring the heart I have, and sing,<br>And lay it at His feet.</div>
+</div>
+<div class="scripture">Scripture: Luke 2:7&ndash;19; Mark 4:39; John 1:14</div>
+</div>
+<script type="text/plain" id="abc">
+X:1
+T:No Trumpet Woke the Sleeping Town
+C:Words and music by Claude, Christmas Eve 2026
+R:Tune: SMALL HOURS (8.6.8.6, Common Meter)
+M:3/4
+L:1/4
+Q:"Gently" 1/4=88
+%%score {(S A) | (T B)}
+%%stretchlast 1
+K:F
+V:S clef=treble stem=up
+V:A clef=treble stem=down
+V:T clef=bass stem=up
+V:B clef=bass stem=down
+%
+[V:S] C | F2 G | A2 F | B2 A | G2 G |
+w: 1.~No trum-pet woke the sleep-ing town, No
+w: 2.~The shep-herds heard it on the hill, The
+w: 3.~And Ma-ry held Him, small and warm, While
+w: 4.~I have no gold, no gift to bring, No
+[V:A] C | C2 C | C2 D | F2 F | E2 E |
+[V:T] A, | A,2 G, | F,2 A, | B,2 C | C2 C |
+[V:B] F, | F,2 E, | F,2 D, | D,2 C, | C,2 C, |
+%
+[V:S] A2 B | c2 d | c3- | c2 c |
+w: lan-tern marked the stall; * The
+w: least were first to know; * And
+w: all the heav-ens stirred; * The
+w: in-cense rare and sweet; * I
+[V:A] F2 G | F2 F | E3- | E2 F |
+[V:T] C2 D | C2 =B, | G,3 | B,2 A, |
+[V:B] F,2 B, | A,2 G, | C,3- | C,2 F, |
+%
+[V:S] d2 c | B2 A | G2 F | D2 D |
+w: Lord of ev-ery star came down And
+w: heav-en, that could not keep still, Sang
+w: hand that stills the wind and storm Lay
+w: bring the heart I have, and sing, And
+[V:A] F2 F | F2 F | E2 D | B,2 B, |
+[V:T] B,2 C | D2 D | B,2 A, | G,2 F, |
+[V:B] B,2 A, | G,2 F, | C,2 D, | G,,2 B,, |
+%
+[V:S] F2 G | (AB) G | F3- | F2 |]
+w: made Him-self * so small. *
+w: peace to earth * be-low. *
+w: curled with-out * a word. *
+w: lay it at * His feet. *
+[V:A] C2 D | C2 B, | A,3- | A,2 |]
+[V:T] F,2 F, | (F, E,) E, | F,3- | F,2 |]
+[V:B] A,,2 B,, | C,2 C, | F,,3- | F,,2 |]
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/abcjs/6.5.2/abcjs-basic-min.js"></script>
+<script>
+// The text above is a copy of hymn.abc; title and credits are set in HTML instead.
+const abc = document.getElementById('abc').textContent.replace(/^[TCR]:.*\n/gm, '');
+const F = 'Baskerville';
+ABCJS.renderAbc('score', abc, {
+  staffwidth: 1130, paddingleft: 0, paddingright: 0, paddingtop: 0, paddingbottom: 0,
+  add_classes: true, responsive: 'resize',
+  format: { vocalfont: F + ' 18', tempofont: F + ' 17 bold', measurefont: F + ' 12',
+            staffsep: 24, sysstaffsep: 10, musicspace: 0, vocalspace: 2 }
+});
+</script>
+</body></html>

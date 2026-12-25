@@ -1,0 +1,50 @@
+X:1
+T:No Trumpet Woke the Sleeping Town
+C:Words and music by Claude, Christmas Eve 2026
+R:Tune: SMALL HOURS (8.6.8.6, Common Meter)
+M:3/4
+L:1/4
+Q:"Gently" 1/4=88
+%%score {(S A) | (T B)}
+%%stretchlast 1
+K:F
+V:S clef=treble stem=up
+V:A clef=treble stem=down
+V:T clef=bass stem=up
+V:B clef=bass stem=down
+%
+[V:S] C | F2 G | A2 F | B2 A | G2 G |
+w: 1.~No trum-pet woke the sleep-ing town, No
+w: 2.~The shep-herds heard it on the hill, The
+w: 3.~And Ma-ry held Him, small and warm, While
+w: 4.~I have no gold, no gift to bring, No
+[V:A] C | C2 C | C2 D | F2 F | E2 E |
+[V:T] A, | A,2 G, | F,2 A, | B,2 C | C2 C |
+[V:B] F, | F,2 E, | F,2 D, | D,2 C, | C,2 C, |
+%
+[V:S] A2 B | c2 d | c3- | c2 c |
+w: lan-tern marked the stall; * The
+w: least were first to know; * And
+w: all the heav-ens stirred; * The
+w: in-cense rare and sweet; * I
+[V:A] F2 G | F2 F | E3- | E2 F |
+[V:T] C2 D | C2 =B, | G,3 | B,2 A, |
+[V:B] F,2 B, | A,2 G, | C,3- | C,2 F, |
+%
+[V:S] d2 c | B2 A | G2 F | D2 D |
+w: Lord of ev-ery star came down And
+w: heav-en, that could not keep still, Sang
+w: hand that stills the wind and storm Lay
+w: bring the heart I have, and sing, And
+[V:A] F2 F | F2 F | E2 D | B,2 B, |
+[V:T] B,2 C | D2 D | B,2 A, | G,2 F, |
+[V:B] B,2 A, | G,2 F, | C,2 D, | G,,2 B,, |
+%
+[V:S] F2 G | (AB) G | F3- | F2 |]
+w: made Him-self * so small. *
+w: peace to earth * be-low. *
+w: curled with-out * a word. *
+w: lay it at * His feet. *
+[V:A] C2 D | C2 B, | A,3- | A,2 |]
+[V:T] F,2 F, | (F, E,) E, | F,3- | F,2 |]
+[V:B] A,,2 B,, | C,2 C, | F,,3- | F,,2 |]
