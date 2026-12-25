@@ -1,10 +1,10 @@
 #!/bin/sh
-# Check the hymn, then rebuild its sheet music and audio into ../../public/<slug>/.
+# Check the hymn, then rebuild its sheet music and audio into ../../../public/hymns/<slug>/.
 # Needs python3, node, Google Chrome and macOS afconvert. Rendering the score loads abcjs from cdnjs.
 set -e
 cd "$(dirname "$0")"
 SLUG=$(basename "$PWD")
-OUT="../../public/$SLUG"
+OUT="../../../public/hymns/$SLUG"
 CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 python3 voice_check.py

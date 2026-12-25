@@ -1,7 +1,7 @@
 {
-  "name": "hymns",
+  "name": "music",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./public", "not_found_handling": "404-page" },
-  "routes": [{ "pattern": "hymns.conlin.io", "custom_domain": true }],
+  "routes": [{ "pattern": "music.conlin.io", "custom_domain": true }],
   "workers_dev": false
 }

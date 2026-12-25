@@ -1,6 +1,6 @@
 // Compares index.html's voice arrays with hymn-notes.md, and its embedded ABC and lyrics with hymn.abc.
 import fs from 'fs';
-const html = fs.readFileSync('../../public/no-trumpet-woke-the-sleeping-town/index.html','utf8'), md = fs.readFileSync('hymn-notes.md','utf8'), abc = fs.readFileSync('hymn.abc','utf8');
+const html = fs.readFileSync('../../../public/hymns/no-trumpet-woke-the-sleeping-town/index.html','utf8'), md = fs.readFileSync('hymn-notes.md','utf8'), abc = fs.readFileSync('hymn.abc','utf8');
 const grab = re => new Function('return ' + html.match(re)[1])();
 const V = grab(/const VOICES = (\{[\s\S]*?\n\});/), VERSES = grab(/const VERSES = (\[[\s\S]*?\n\]);/);
 const pc = {C:0,D:2,E:4,F:5,G:7,A:9,B:11}, dur = {q:1,h:2,'h.':3};
